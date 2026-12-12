@@ -119,6 +119,11 @@ class Edition:
         return None
 
 
+def _edition_rank(path: Path) -> tuple[int, str]:
+    m = re.search(r"grc(\d+)$", path.stem)
+    return (int(m.group(1)) if m else 0, path.stem)
+
+
 def _node_text(node: etree._Element, milestone: str | None = None) -> str:
     """Plain text of ``node``; if ``milestone`` is given, only the span after that milestone."""
     parts: list[str] = []
@@ -161,13 +166,24 @@ class Corpus:
         work_dir = self.data_dir / textgroup / work
         if not work_dir.is_dir():
             return None
-        cands = sorted(work_dir.glob(f"{textgroup}.{work}.*grc*.xml"))
+        cands = sorted(work_dir.glob(f"{textgroup}.{work}.*grc*.xml"), key=_edition_rank)
+        # Prefer the newest CTS-compliant Greek edition: Scaife shows those, and
+        # "…-grc1" files are often legacy, non-CTS encodings. LSJ's own version
+        # (usually grc1) is only a fallback.
+        if cands and not cands[-1].stem.endswith("grc1"):
+            return cands[-1]
         if version:
             exact = [c for c in cands if c.stem.endswith(version)]
             if exact:
                 return exact[0]
-        # Prefer the newest Perseus Greek edition.
         return cands[-1] if cands else None
+
+    def edition_urn(self, textgroup: str, work: str) -> str | None:
+        """Versioned URN of the edition Scaife should show, or None if Perseus lacks the work."""
+        path = self._edition_path(textgroup, work, None)
+        if path is None or path.stem.endswith("grc1"):
+            return None
+        return f"urn:cts:greekLit:{path.stem}"
 
     def edition(self, textgroup: str, work: str, version: str | None = None) -> Edition | None:
         path = self._edition_path(textgroup, work, version)

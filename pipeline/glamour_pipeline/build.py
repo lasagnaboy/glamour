@@ -67,13 +67,24 @@ class Builder:
     # -- links ---------------------------------------------------------------
 
     def _links_for(self, cit: RawCitation, resolved_urn: str | None) -> list[dict]:
+        """Outbound links, only for works Perseus actually holds.
+
+        LSJ attaches CTS URNs to many works outside the Perseus collection (lyric
+        fragments, pre-Socratics, scholia), and links to those 404, so we check
+        each work against the local canonical-greekLit checkout first.
+        """
+        if not (self.corpus and cit.textgroup and cit.work):
+            return []
+        edition = self.corpus.edition_urn(cit.textgroup, cit.work)
+        if edition is None:
+            return []
         links = []
         L = self.cfg.links
         if resolved_urn and "scaife" in L:
             links.append({"kind": "scaife", "label": "Scaife Viewer", "url": L["scaife"].format(urn=resolved_urn), "embeddable": True})
-        elif cit.work_urn and "scaife" in L:
-            links.append({"kind": "scaife", "label": "Scaife Viewer (work)", "url": L["scaife"].format(urn=cit.work_urn), "embeddable": True})
-        if cit.textgroup and cit.work and cit.passage and "perseus_text" in L:
+        elif "scaife_work" in L:
+            links.append({"kind": "scaife", "label": "Scaife Viewer (whole work)", "url": L["scaife_work"].format(urn=edition), "embeddable": True})
+        if cit.passage and "perseus_text" in L:
             doc = f"Perseus:abo:tlg,{cit.textgroup[3:]},{cit.work[3:]}:{':'.join(cit.passage)}"
             links.append({"kind": "perseus", "label": "Perseus Hopper", "url": L["perseus_text"].format(perseus_doc=quote(doc, safe=':,')), "embeddable": False})
         return links
