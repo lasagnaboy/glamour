@@ -5,10 +5,10 @@ import '@fontsource/noto-serif/400-italic.css';
 import '@fontsource/noto-serif/600.css';
 import './styles.css';
 import { renderEventCards, senseCard } from './cards';
-import { loadIndex, loadManifest, loadWord } from './data';
+import { loadIndexShard, loadManifest, loadWord } from './data';
 import { circa, clear, h, throbber } from './dom';
 import { createPanel } from './panel';
-import { search } from './search';
+import { MAX_RESULTS, search } from './search';
 import { LANES, renderTimeline } from './timeline';
 import type { IndexEntry, Manifest, TimelineEvent, Word } from './types';
 
@@ -82,10 +82,10 @@ async function withLoading<T>(message: string, work: Promise<T>, token: number):
 }
 
 async function runSearch(query: string, token: number) {
-  const index = await withLoading('Searching the library', loadIndex(), token);
-  if (!index) return;
+  const found = await withLoading('Searching the library', Promise.all([search(query, loadIndexShard), loadManifest()]), token);
+  if (!found) return;
+  const [r, manifest] = found;
   clear(results);
-  const r = search(query, index);
   if (r.kind === 'exact' && r.entries.length === 1) {
     history.replaceState(null, '', `#/w/${r.entries[0].id}`);
     return showWord(r.entries[0].id, null, token);
@@ -94,21 +94,27 @@ async function runSearch(query: string, token: number) {
     results.append(h('p', { class: 'notice' }, 'Type a Greek word or a transliteration, such as λόγος or logos.'));
     return;
   }
+  if (r.kind === 'short') {
+    results.append(h('p', { class: 'notice' }, 'Type at least two letters before the hyphen to search a stem, such as lo- or λο-.'));
+    return;
+  }
   if (r.kind === 'none') {
     results.append(
       h('div', { class: 'notice' },
-        h('p', {}, `“${query}” is not among the ${index.length} words in this edition yet.`),
-        h('p', {}, 'Try another spelling, a stem ending in a hyphen (log-), or one of the words below. ',
+        h('p', {}, `No entry among the ${manifest.index.words.toLocaleString('en')} words in this edition matches “${query}”.`),
+        h('p', {}, 'Try another spelling, or a shorter stem ending in a hyphen (log-). ',
           h('a', { href: `https://logeion.uchicago.edu/${encodeURIComponent(query)}`, target: '_blank', rel: 'noopener' }, 'Look it up on Logeion'), '.'),
       ),
-      wordList(index),
     );
     return;
   }
-  results.append(
-    h('h2', { class: 'results-head' }, r.kind === 'stem' ? `Words beginning ${query.replace(/[-*…]\s*$/, '')}-` : `Words matching ${query}`),
-    wordList(r.entries),
-  );
+  const stemText = query.replace(/[-*…]\s*$/, '');
+  const head = r.kind === 'stem'
+    ? (r.total > r.entries.length
+        ? `Words beginning ${stemText}-: the first ${MAX_RESULTS} of ${r.total.toLocaleString('en')}. Add letters to narrow the list.`
+        : `Words beginning ${stemText}-`)
+    : `Words matching ${query}`;
+  results.append(h('h2', { class: 'results-head' }, head), wordList(r.entries));
 }
 
 function wordList(entries: IndexEntry[]): HTMLElement {
@@ -116,7 +122,7 @@ function wordList(entries: IndexEntry[]): HTMLElement {
     ...entries.map((w) => h('li', {},
       h('a', { href: `#/w/${w.id}` },
         h('span', { class: 'wl-lemma', lang: 'grc' }, w.lemma + (w.homograph ? ` (${w.homograph})` : '')),
-        h('span', { class: 'wl-translit' }, w.translit),
+        h('span', { class: 'wl-translit' }, w.translit, w.via ? h('span', { class: 'wl-via', lang: 'grc' }, ` from ${w.via}`) : null),
         h('span', { class: 'wl-summary' }, w.summary),
       ))),
   );

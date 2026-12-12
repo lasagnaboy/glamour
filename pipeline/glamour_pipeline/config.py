@@ -23,7 +23,7 @@ class Config:
     lsj: SourceSpec
     corpus: SourceSpec
     cache_dir: Path
-    wordlist: Path
+    wordlist: Path | None
     authors: Path
     inscriptions: Path
     aio_cache: Path

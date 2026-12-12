@@ -1,6 +1,6 @@
 {
   "name": "glamour",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Explore how the meanings of Ancient Greek words changed from Homer to Aristotle, using LSJ and the Perseus corpus.",
   "license": "Apache-2.0",
   "private": true,

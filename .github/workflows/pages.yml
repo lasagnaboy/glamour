@@ -33,7 +33,8 @@ jobs:
           restore-keys: perseus-${{ hashFiles('pipeline/config/pipeline.yaml') }}-
 
       - name: Build data
-        run: glamour-pipeline all -c pipeline/config/pipeline.yaml
+        # Full LSJ (~109k entries). The repo itself only carries the 26-word sample.
+        run: glamour-pipeline all --all -c pipeline/config/pipeline.yaml
 
       - uses: actions/setup-node@v4
         with:

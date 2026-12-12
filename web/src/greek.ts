@@ -56,3 +56,13 @@ export function searchKey(text: string): string {
 export function isStemQuery(text: string): boolean {
   return /[-*…]\s*$/.test(text.trim());
 }
+
+const SHARD_ASCII: Record<string, string> = {
+  'α': 'a', 'β': 'b', 'γ': 'g', 'δ': 'd', 'ε': 'e', 'ζ': 'z', 'θ': 'q', 'ι': 'i', 'κ': 'k', 'λ': 'l', 'μ': 'm',
+  'ν': 'n', 'ξ': 'c', 'ο': 'o', 'π': 'p', 'ρ': 'r', 'σ': 's', 'τ': 't', 'υ': 'u', 'φ': 'f', 'χ': 'x', 'ψ': 'y',
+};
+
+/** Index shard holding a search key: its first two letters in ASCII (mirrors build.shard_name). */
+export function shardName(key: string): string {
+  return [...key.slice(0, 2)].map((c) => SHARD_ASCII[c] ?? '').join('') || '_';
+}

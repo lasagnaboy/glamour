@@ -92,8 +92,8 @@ export interface IndexEntry {
   homograph: number | null;
   translit: string;
   key: string;
-  aliasKeys: string[];
-  aliases: string[];
+  /** Present when this row matches through a cross-referenced form, e.g. νοῦς → νόος. */
+  via?: string;
   summary: string;
   earliest: number | null;
 }
@@ -103,6 +103,7 @@ export interface Manifest {
   builtAt: string;
   appVersion: string | null;
   window: { start: number; end: number };
+  index: { shards: string[]; words: number };
   dialects: Record<Dialect, { label: string; note: string }>;
   authors: { id: string; name: string; year: number; dialect: Dialect; genre: string }[];
   sources: Record<string, { repo: string; commit: string | null; license: string }>;

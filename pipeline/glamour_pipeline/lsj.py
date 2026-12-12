@@ -441,8 +441,8 @@ def load_entries(lsj_dir: Path, registry: AuthorRegistry, wanted: Iterable[tuple
         target = _xref_target(el)
         if target:
             xrefs[lh] = target
-            if want is not None and matches(lh, want):
-                continue  # follow the stub instead of ingesting it
+            if want is None or matches(lh, want):
+                continue  # stubs become search aliases of their target, not entries
         if want is None or matches(lh, want):
             parse(el)
 
@@ -457,9 +457,12 @@ def load_entries(lsj_dir: Path, registry: AuthorRegistry, wanted: Iterable[tuple
                     parse(el)
             parsed = {(e.lemma, e.homograph) for e in entries}
 
+    by_lemma: dict[str, list[tuple[str, int | None]]] = {}
+    for p in parsed:
+        by_lemma.setdefault(p[0], []).append(p)
     aliases: dict[tuple[str, int | None], list[str]] = {}
     for (alias, _), (tl, th) in xrefs.items():
-        for p in parsed:
-            if p[0] == tl and (th is None or p[1] == th or (th == 1 and p[1] is None)):
+        for p in by_lemma.get(tl, ()):
+            if th is None or p[1] == th or (th == 1 and p[1] is None):
                 aliases.setdefault(p, []).append(alias)
     return LoadResult(entries, unknown, aliases, homographs)

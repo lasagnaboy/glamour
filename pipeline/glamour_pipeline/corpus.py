@@ -202,6 +202,11 @@ class Corpus:
             self._cache.popitem(last=False)
         return ed
 
+    def drop(self, textgroup: str, work: str) -> None:
+        """Release a parsed edition (used by batch resolution to bound memory)."""
+        for path in [p for p in self._cache if p.parent == self.data_dir / textgroup / work]:
+            del self._cache[path]
+
     @lru_cache(maxsize=4096)
     def work_title(self, textgroup: str, work: str) -> str | None:
         meta = self.data_dir / textgroup / work / "__cts__.xml"

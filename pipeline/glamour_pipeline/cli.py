@@ -26,6 +26,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--end-year", type=int, help="override the corpus cutoff year (negative = BC)")
     parser.add_argument("--start-year", type=int, help="override the corpus start year (negative = BC)")
     parser.add_argument("--wordlist", type=Path, help="override the wordlist file")
+    parser.add_argument("--all", action="store_true", help="ingest every LSJ entry (ignores the wordlist)")
+    parser.add_argument("--output", type=Path, help="override the output directory")
     parser.add_argument("--refresh", action="store_true", help="inscriptions: look up references already in aio.json again")
     parser.add_argument("-v", "--verbose", action="store_true")
     args = parser.parse_args(argv)
@@ -38,6 +40,10 @@ def main(argv: list[str] | None = None) -> int:
         cfg.start_year = args.start_year
     if args.wordlist:
         cfg.wordlist = args.wordlist.resolve()
+    if args.all:
+        cfg.wordlist = None
+    if args.output:
+        cfg.output_dir = args.output.resolve()
 
     if args.command in ("fetch", "all"):
         commits = fetch_all(cfg)

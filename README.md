@@ -43,8 +43,12 @@ Requirements: Node 20+, Python 3.10+, git.
 
 ```sh
 npm install
-npm run dev            # serves web/ with the committed sample data at http://localhost:5173
+npm run dev            # serves web/ with the committed 26-word sample at http://localhost:5173
 ```
+
+The deployed site carries all of LSJ (about 109,000 entries). The GitHub Pages workflow builds it with
+`glamour-pipeline all --all`. The repository only holds the sample, because the full data comes to about
+500 MB in roughly 109,000 files.
 
 Rebuild the data (clones about 650 MB of Perseus XML into `pipeline/.cache` the first time):
 
@@ -55,6 +59,7 @@ glamour-pipeline all             # fetch sources + build JSON into web/public/da
 glamour-pipeline build           # rebuild only, using the cached sources
 glamour-pipeline inscriptions    # look up new Attic inscription citations in AIO (writes pipeline/data/aio.json)
 glamour-pipeline build --end-year -300 --wordlist my-words.txt
+glamour-pipeline build --all --output /tmp/glamour-data   # full LSJ, about 3 minutes; copy into dist/data to try it
 pytest
 ```
 
@@ -79,7 +84,9 @@ To date more authors, add them to `authors.yaml`. The build prints the most freq
 
 `web/public/data/` holds:
 
-- `index.json`: search index (lemma, search key, cross-referenced forms such as νοῦς → νόος, short summary)
+- `index/<xx>.json`: the search index, split by the first two letters of the search key (`lo.json` holds
+  λογ…, `qe.json` holds θε…), so a search fetches one small file. Cross-referenced forms such as νοῦς → νόος get
+  their own rows.
 - `manifest.json`: build time, source commits, licenses, dialects, author registry, stats
 - `words/<slug>.json`: one word with its senses, citations, resolved passages, links and timeline events
 
@@ -98,8 +105,9 @@ corner is `major.minor` from `package.json`.
 
 ## Known limitations (v0.1)
 
-- **26 test words** (see `wordlist.txt`). The pipeline handles the full LSJ with `*`, but the UI and search have
-  not been tuned for 100k entries yet.
+- **Coverage.** All LSJ main entries are built. About 48% of LSJ's citations fall in the 900–320 BC window, and 63%
+  of citations with a text reference resolve to passage text. Citations by authors not in `authors.yaml` are
+  kept but undated. The build lists the most frequent ones.
 - **Dates are per author, not per work.** Homer's *Odyssey* has an override (c. 725 BC). Other works by the same
   author share one date.
 - **Inscriptions are dated only where LSJ dates them.** LSJ's split references (`IG 12` `(5)` `.653`) are joined

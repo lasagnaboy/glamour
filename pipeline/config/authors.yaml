@@ -96,6 +96,7 @@ authors:
   - {id: philemon, name: Philemon, abbr: [Philem.], year: -300, dialect: attic, genre: comedy}
   - {id: epicurus, name: Epicurus, abbr: [Epicur.], year: -300, dialect: koine, genre: philosophy}
   - {id: zeno, name: Zeno of Citium, abbr: [Zeno Stoic.], year: -300, dialect: koine, genre: philosophy}
+  - {id: lycophron, name: Lycophron, abbr: [Lyc.], year: -270, dialect: koine, genre: tragedy}
   - {id: theocritus, name: Theocritus, abbr: [Theoc.], tlg: tlg0005, year: -270, dialect: doric, genre: bucolic}
   - {id: callimachus, name: Callimachus, abbr: [Call.], tlg: tlg0533, year: -270, dialect: koine, genre: poetry}
   - {id: aratus, name: Aratus, abbr: [Arat.], tlg: tlg0653, year: -270, dialect: koine, genre: poetry}
@@ -108,31 +109,42 @@ authors:
   - {id: posidonius, name: Posidonius, abbr: [Posidon.], year: -100, dialect: koine, genre: philosophy}
   - {id: philodemus, name: Philodemus, abbr: [Phld.], year: -60, dialect: koine, genre: philosophy}
   - {id: athenaeus-mech, name: Athenaeus Mechanicus, abbr: [Ath.Mech.], year: -50, dialect: koine, genre: engineering}
+  - {id: nicander, name: Nicander, abbr: [Nic.], year: -150, dialect: koine, genre: didactic poetry}
   - {id: diodorus, name: Diodorus Siculus, abbr: [D.S.], tlg: tlg0060, year: -50, dialect: koine, genre: history}
   - {id: dionysius, name: Dionysius of Halicarnassus, abbr: [D.H.], tlg: tlg0081, year: -20, dialect: koine, genre: history and criticism}
   - {id: strabo, name: Strabo, abbr: [Str.], tlg: tlg0099, year: 10, dialect: koine, genre: geography}
   - {id: philo, name: Philo of Alexandria, abbr: [Ph.], year: 30, dialect: koine, genre: philosophy}
   - {id: new-testament, name: New Testament, abbr: [Ev.Matt., Ev.Jo., Act.Ap., Ep.Rom., 1 Ep.Pet.], tlg: tlg0031, year: 60, dialect: koine, genre: scripture}
+  - {id: dioscorides, name: Dioscorides, abbr: [Dsc.], year: 60, dialect: koine, genre: pharmacology}
+  - {id: pliny, name: Pliny the Elder, abbr: [Plin.], year: 70, dialect: koine, genre: natural history (Latin)}
   - {id: josephus, name: Josephus, abbr: [J.], tlg: tlg0526, year: 80, dialect: koine, genre: history}
   - {id: plutarch, name: Plutarch, abbr: [Plu.], tlg: tlg0007, year: 100, dialect: koine, genre: biography and philosophy}
   - {id: dio-chrysostom, name: Dio Chrysostom, abbr: [D.Chr.], tlg: tlg0612, year: 100, dialect: koine, genre: oratory}
   - {id: epictetus, name: Epictetus, abbr: [Arr.Epict., Epict.], tlg: tlg0557, year: 110, dialect: koine, genre: philosophy}
+  - {id: soranus, name: Soranus, abbr: [Sor.], year: 110, dialect: koine, genre: medicine}
+  - {id: apollonius-dyscolus, name: Apollonius Dyscolus, abbr: [A.D.], year: 140, dialect: koine, genre: grammar}
   - {id: arrian, name: Arrian, abbr: [Arr.], tlg: tlg0074, year: 140, dialect: koine, genre: history}
   - {id: lucian, name: Lucian, abbr: [Luc.], tlg: tlg0062, year: 160, dialect: koine, genre: satire}
   - {id: pausanias, name: Pausanias, abbr: [Paus.], tlg: tlg0525, year: 160, dialect: koine, genre: geography}
   - {id: marcus, name: Marcus Aurelius, abbr: [M.Ant.], tlg: tlg0562, year: 170, dialect: koine, genre: philosophy}
   - {id: galen, name: Galen, abbr: [Gal.], tlg: tlg0057, year: 170, dialect: koine, genre: medicine}
+  - {id: pollux, name: Pollux, abbr: [Poll.], year: 180, dialect: koine, genre: lexicography}
+  - {id: oppian, name: Oppian, abbr: [Opp.], year: 180, dialect: koine, genre: didactic poetry}
   - {id: sextus, name: Sextus Empiricus, abbr: [S.E.], year: 200, dialect: koine, genre: philosophy}
   - {id: athenaeus, name: Athenaeus, abbr: [Ath.], tlg: tlg0008, year: 200, dialect: koine, genre: miscellany}
   - {id: philostratus, name: Philostratus, abbr: [Philostr.], tlg: tlg0638, year: 220, dialect: koine, genre: biography}
   - {id: aelian, name: Aelian, abbr: [Ael.], tlg: tlg0545, year: 220, dialect: koine, genre: miscellany}
+  - {id: dio-cassius, name: Cassius Dio, abbr: [D.C.], year: 210, dialect: koine, genre: history}
   - {id: herodian, name: Herodian, abbr: [Hdn.], year: 230, dialect: koine, genre: history}
   - {id: diogenes-laertius, name: Diogenes Laertius, abbr: [D.L.], tlg: tlg0004, year: 230, dialect: koine, genre: biography}
   - {id: plotinus, name: Plotinus, abbr: [Plot.], year: 250, dialect: koine, genre: philosophy}
+  - {id: oribasius, name: Oribasius, abbr: [Orib.], year: 360, dialect: koine, genre: medicine}
   - {id: iamblichus, name: Iamblichus, abbr: [Iamb.], year: 300, dialect: koine, genre: philosophy}
   - {id: julian, name: Julian, abbr: [Jul.], tlg: tlg2003, year: 360, dialect: koine, genre: oratory}
   - {id: proclus, name: Proclus, abbr: [Procl.], tlg: tlg4036, year: 450, dialect: koine, genre: philosophy}
+  - {id: nonnus, name: Nonnus, abbr: [Nonn.], year: 450, dialect: koine, genre: epic}
   - {id: stobaeus, name: Stobaeus, abbr: [Stob.], year: 450, dialect: koine, genre: anthology}
   - {id: hesychius, name: Hesychius, abbr: [Hsch.], year: 500, dialect: koine, genre: lexicography}
+  - {id: photius, name: Photius, abbr: [Phot.], year: 860, dialect: koine, genre: lexicography}
   - {id: suda, name: Suda, abbr: [Suid.], year: 1000, dialect: koine, genre: lexicography}
   - {id: eustathius, name: Eustathius, abbr: [Eust.], year: 1170, dialect: koine, genre: commentary}

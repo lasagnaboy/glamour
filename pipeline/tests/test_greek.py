@@ -29,3 +29,8 @@ def test_transliterate(greek, latin):
 def test_slugify_with_homograph():
     assert slugify("δῆμος") == "demos"
     assert slugify("ὕβρις", 2) == "hybris-2"
+
+
+def test_shard_names_match_front_end():
+    from glamour_pipeline.build import shard_name
+    assert [shard_name(k) for k in ("λογοσ", "θεοσ", "ξενοσ", "ο", "")] == ["lo", "qe", "ce", "o", "_"]

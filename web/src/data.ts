@@ -19,6 +19,12 @@ function getJSON<T>(path: string): Promise<T> {
   return p;
 }
 
-export const loadIndex = () => getJSON<{ schema: number; words: IndexEntry[] }>('index.json').then((d) => d.words);
+/** One shard of the search index; a missing shard simply has no words. */
+export const loadIndexShard = (name: string) =>
+  loadManifest().then((m) =>
+    m.index.shards.includes(name)
+      ? getJSON<{ schema: number; words: IndexEntry[] }>(`index/${name}.json`).then((d) => d.words)
+      : [],
+  );
 export const loadManifest = () => getJSON<Manifest>('manifest.json');
 export const loadWord = (id: string) => getJSON<Word>(`words/${encodeURIComponent(id)}.json`);
