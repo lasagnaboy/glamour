@@ -1,0 +1,29 @@
+# Test set for v0.1. One lemma per line, in polytonic Greek.
+# Add a homograph number after the lemma if needed (e.g. "λόγος 2").
+# Replace the whole list with a single "*" to ingest every LSJ entry.
+λόγος
+ἀρετή
+δίκη
+θεός
+ψυχή
+δαίμων
+νόμος 2
+φύσις
+τέχνη
+κόσμος
+ἀλήθεια
+σοφία
+πόλις
+ξένος
+τύραννος
+δῆμος
+ὕβρις
+αἰδώς
+κλέος
+θυμός
+νοῦς
+ἦθος
+μοῖρα
+χάρις
+εὐδαιμονία
+ἀγών

@@ -1,0 +1,56 @@
+from pathlib import Path
+
+from lxml import etree
+
+from glamour_pipeline.authors import AuthorRegistry
+from glamour_pipeline.lsj import parse_entry
+
+REGISTRY = AuthorRegistry.load(Path(__file__).resolve().parents[1] / "config" / "authors.yaml")
+
+ENTRY = """<entryFree id="n1" key="lo/gos" type="main"><orth lang="greek">lo/gos</orth>, <gen lang="greek">o(</gen>,
+<sense n="A" id="n1.0" level="1"><tr>computation, reckoning</tr>
+  <cit><quote lang="greek">l. dw/seis</quote><bibl n="urn:cts:greekLit:tlg0016.tlg001.perseus-grc1:3:142"><author>Hdt.</author><biblScope>3.142</biblScope></bibl></cit>,
+  cf. <bibl n="urn:cts:greekLit:tlg0016.tlg001.perseus-grc1:143"><biblScope>143</biblScope></bibl>;
+  <bibl><title>IG</title><biblScope>12.374.191</biblScope></bibl>
+</sense>
+<sense n="2" id="n1.1" level="3"><tr>account</tr> <bibl><author>Pi.</author><title>Fr.</title><biblScope>133</biblScope></bibl>; <bibl><author>Id.</author><title>O.</title><biblScope>2.70</biblScope></bibl></sense>
+</entryFree>"""
+
+
+def parse():
+    entry, unknown = parse_entry(etree.fromstring(ENTRY), REGISTRY)
+    return entry
+
+
+def test_lemma_and_senses():
+    e = parse()
+    assert e.lemma == "λόγος"
+    assert [s.path for s in e.senses] == [["I"], ["I", "2"]]
+    assert e.senses[0].glosses == ["computation, reckoning"]
+
+
+def test_elided_passage_is_completed_from_previous_citation():
+    cits = parse().senses[0].citations
+    assert cits[0].passage == ["3", "142"] and cits[0].author.id == "herodotus"
+    assert cits[0].quote == "λ. δώσεις"
+    assert cits[1].passage == ["3", "143"] and cits[1].author.id == "herodotus"
+
+
+def test_documentary_titles_do_not_inherit_author():
+    ig = parse().senses[0].citations[2]
+    assert ig.author is None and ig.title == "IG"
+
+
+def test_id_carries_author_forward():
+    pi, idem = parse().senses[1].citations
+    assert pi.author.id == "pindar" and idem.author.id == "pindar"
+
+
+def test_sole_A_division_is_flattened():
+    xml = """<entryFree id="n2" key="yuxh/" type="main"><orth lang="greek">yuxh/</orth>
+    <sense n="A" id="a" level="1"><tr>life</tr></sense>
+    <sense n="2" id="b" level="3"><tr>dear as life</tr></sense>
+    <sense n="II" id="c" level="2"><tr>ghost</tr></sense>
+    <sense n="b" id="d" level="4"><tr>shade</tr></sense></entryFree>"""
+    entry, _ = parse_entry(etree.fromstring(xml), REGISTRY)
+    assert [s.path for s in entry.senses] == [["I"], ["I", "2"], ["II"], ["II", "b"]]

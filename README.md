@@ -1,1 +1,132 @@
-# glamour project to provide a web-based front-end visualizing historical evolution of Greek words
+# glamour
+
+Trace how the meanings of an Ancient Greek word appear and shift from Homer to the end of the Classical period.
+
+Type a word in polytonic Greek (`λόγος`), unaccented Greek (`λογος`) or Latin letters (`logos`, or the stem `log-`).
+glamour lays the word's senses out on a timeline (c. 900–320 BC) with one lane per literary dialect (Epic, Ionic,
+Aeolic, Doric, Attic). Each point marks the author in whom a sense first appears. Select a point for cards
+showing each new sense, its definition from Liddell–Scott–Jones, and the passages that attest it. Each passage
+links to the Scaife Viewer and the Perseus Hopper and can be opened in a side panel.
+
+The app is a static TypeScript front end. Its data comes from a Python pipeline that ingests open data from the
+Perseus Digital Library.
+
+## How it works
+
+```
+PerseusDL/lexica (LSJ TEI)  ──┐
+PerseusDL/canonical-greekLit ─┼─►  pipeline/  ──►  web/public/data/*.json  ──►  web/ (Vite + TS)
+config/authors.yaml (dates,  ─┘    (Python)        index, manifest, words/
+dialects)
+```
+
+1. **Senses.** LSJ entries are split into numbered senses (I, I.2, II.b…), each with LSJ's short English glosses.
+2. **Citations.** LSJ citations are resolved to authors, including the elided forms LSJ uses (`Id.`, `ib.`, bare
+   passage numbers such as `3.142, 143`), and to CTS URNs where LSJ provides them.
+3. **Dates and dialects.** Each author is placed by a conventional floruit and their literary dialect from
+   [`pipeline/config/authors.yaml`](pipeline/config/authors.yaml). Pindar's choral lyric counts as Doric, for
+   example, and the Hippocratic corpus as Ionic.
+4. **Timeline.** A sense's position is its earliest dated citation inside the corpus window (default 900–320 BC).
+   Senses first cited later, or only in undated sources (inscriptions, papyri, lexicographers), are listed
+   separately below the timeline.
+5. **Passages.** Each CTS citation is resolved against the canonical-greekLit TEI using that edition's own
+   `cRefPattern` declarations, so new texts need no special handling. The passage text is stored with the word's
+   inflected forms highlighted, and the Scaife link points at the canonical reference (for Plato, Stephanus
+   `774b` becomes `Laws 6.774`).
+
+This is LSJ's evidence, not a corpus-wide semantic analysis. "First attested" means "earliest passage LSJ
+cites for this sense", which is usually but not always the earliest occurrence.
+
+## Quick start
+
+Requirements: Node 20+, Python 3.10+, git.
+
+```sh
+npm install
+npm run dev            # serves web/ with the committed sample data at http://localhost:5173
+```
+
+Rebuild the data (clones about 650 MB of Perseus XML into `pipeline/.cache` the first time):
+
+```sh
+cd pipeline
+pip install -e '.[dev]'
+glamour-pipeline all             # fetch sources + build JSON into web/public/data
+glamour-pipeline build           # rebuild only, using the cached sources
+glamour-pipeline build --end-year -300 --wordlist my-words.txt
+pytest
+```
+
+Other scripts: `npm test` (Vitest), `npm run typecheck`, `npm run build` (static site in `dist/`).
+
+## Configuration
+
+[`pipeline/config/pipeline.yaml`](pipeline/config/pipeline.yaml) controls:
+
+| Setting | Default | |
+|---|---|---|
+| `corpus_window` | `-900` to `-320` | Years (negative = BC) for the timeline |
+| `sources.*.ref` | `master` | Pin to a commit SHA for reproducible data |
+| `wordlist` | `wordlist.txt` | Lemmas to ingest. Use `λόγος 2` for a homograph, or a single `*` for all of LSJ |
+| `build.max_citations_per_sense` | `12` | Earliest first, one per author before repeats |
+| `build.include_out_of_window` | `true` | Keep later citations, shown collapsed on the cards |
+| `links` | Scaife, Perseus, Logeion | URL templates for outbound links |
+
+To date more authors, add them to `authors.yaml`. The build prints the most frequent unresolved abbreviations.
+
+## Data files
+
+`web/public/data/` holds:
+
+- `index.json`: search index (lemma, search key, cross-referenced forms such as νοῦς → νόος, short summary)
+- `manifest.json`: build time, source commits, licenses, dialects, author registry, stats
+- `words/<slug>.json`: one word with its senses, citations, resolved passages, links and timeline events
+
+The schema is typed in [`web/src/types.ts`](web/src/types.ts). Fetching goes through
+[`web/src/data.ts`](web/src/data.ts), so a later API can replace the static files without changes to the UI.
+
+Search keys fold accents, breathings, η/ε, ω/ο and final sigma, and map Latin transliterations (ph, th, ch/kh,
+ps, rh, y/u, c/k) to Greek. The rules live in `pipeline/glamour_pipeline/greek.py` and `web/src/greek.ts`. Both
+are tested against [`shared/search-key-cases.json`](shared/search-key-cases.json).
+
+## Deployment
+
+`.github/workflows/pages.yml` builds the data and the site and publishes to GitHub Pages on every push to
+`main`. To turn it on, set Settings → Pages → Source to "GitHub Actions". The version shown in the bottom-right
+corner is `major.minor` from `package.json`.
+
+## Known limitations (v0.1)
+
+- **26 test words** (see `wordlist.txt`). The pipeline handles the full LSJ with `*`, but the UI and search have
+  not been tuned for 100k entries yet.
+- **Dates are per author, not per work.** Homer's *Odyssey* has an override (c. 725 BC). Other works by the same
+  author share one date.
+- **Inscriptions and papyri are undated.** LSJ's `IG`, `SIG` and `POxy.` citations are kept but not placed on the
+  timeline. Dating them needs an epigraphic source such as PHI or the inscriptions' own metadata.
+- **Bekker and Stephanus edge cases.** Aristotle's Bekker references (`EN 1106a15`) don't map onto the Perseus
+  book/chapter scheme, so those citations get a work-level Scaife link without passage text. About 75% of
+  citations resolve to passage text.
+- **LSJ quirks.** A few citations depend on LSJ's prose ("first in Pindar") rather than its markup, and a little
+  Beta Code survives in untagged LSJ text.
+- **Embedding.** The side panel embeds the Scaife Viewer in an iframe. If Scaife refuses framing, the panel
+  still shows the passage and links that open it in a new tab.
+
+## Roadmap
+
+- Lemmatized corpus counts (Morpheus or the Perseus treebanks) to show frequency per author and period, not
+  only LSJ's selection
+- Search over every LSJ headword, with inflected forms resolved to their lemma
+- Per-work dates and an epigraphic date source
+- A JSON API alongside the static build
+
+## Licenses
+
+- **Code:** Apache License 2.0 ([LICENSE](LICENSE)).
+- **Data:** the generated JSON in `web/public/data/` is derived from Perseus Digital Library texts and is
+  distributed under **CC BY-SA** (see [DATA_LICENSE.md](DATA_LICENSE.md)). Corrections to the source texts
+  should be offered back to Perseus.
+- **Fonts:** GFS Didot and Noto Serif, SIL Open Font License, bundled through Fontsource.
+
+Text provided by the Perseus Digital Library, with funding from the National Endowment for the Humanities.
+Data from <https://github.com/PerseusDL/lexica> and <https://github.com/PerseusDL/canonical-greekLit>.
+<http://www.perseus.tufts.edu/>

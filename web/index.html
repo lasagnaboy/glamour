@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>glamour: Greek words through time</title>
+    <meta name="description" content="Trace how the meanings of Ancient Greek words changed from Homer to Aristotle, by date and dialect, with the passages that show it." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='4' y='26' font-size='28' font-family='serif' fill='%231E2633'%3E%CE%BB%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <header class="masthead">
+      <a class="wordmark" href="#/">glamour</a>
+      <p class="intro">
+        Trace how an Ancient Greek word’s meanings appear and shift from Homer (c. 750 BC) to the end of the
+        Classical period, by date and literary dialect, with the passages that show each change.
+        Definitions come from Liddell–Scott–Jones; texts from the Perseus Digital Library.
+      </p>
+      <form id="search" class="search" role="search" autocomplete="off">
+        <label for="q">Greek word or stem</label>
+        <div class="search-row">
+          <input id="q" name="q" type="search" spellcheck="false" autocapitalize="off"
+                 placeholder="λόγος, logos or log-" aria-describedby="search-help" />
+          <button type="submit">Search</button>
+        </div>
+        <p id="search-help" class="help">
+          Accented or unaccented Greek, or Latin letters. End with a hyphen to search a stem.
+        </p>
+        <ul id="examples" class="examples" aria-label="Examples"></ul>
+      </form>
+    </header>
+
+    <main id="results"></main>
+
+    <footer class="colophon">
+      <p>
+        Definitions: <a href="https://github.com/PerseusDL/lexica">Liddell–Scott–Jones, Perseus Digital Library</a>, CC BY-SA 3.0.
+        Texts: <a href="https://github.com/PerseusDL/canonical-greekLit">canonical-greekLit, Perseus Digital Library</a>, CC BY-SA 4.0.
+        <a href="http://www.perseus.tufts.edu/">perseus.tufts.edu</a>.
+        Dates are conventional floruits and dialects are each author’s literary dialect.
+      </p>
+      <p id="provenance"></p>
+      <p><a href="https://github.com/lasagnaboy/glamour">Source code</a>, Apache 2.0.</p>
+    </footer>
+    <p id="version" class="version" aria-label="App version"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

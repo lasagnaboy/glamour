@@ -1,0 +1,35 @@
+# glamour ingest pipeline configuration.
+# Paths are relative to this file's directory unless absolute.
+
+corpus_window:
+  # Years are astronomical-ish integers: negative = BC. Inclusive bounds.
+  start_year: -900
+  end_year: -320
+
+sources:
+  lsj:
+    repo: https://github.com/PerseusDL/lexica
+    ref: master            # pin to a commit SHA for reproducible builds
+    path: CTS_XML_TEI/perseus/pdllex/grc/lsj
+  corpus:
+    repo: https://github.com/PerseusDL/canonical-greekLit
+    ref: master
+    path: data
+
+cache_dir: ../.cache                # where source repos are cloned
+wordlist: wordlist.txt               # one lemma per line; "*" ingests every LSJ entry
+authors: authors.yaml                # author dates, dialects and LSJ abbreviations
+output_dir: ../../web/public/data    # static JSON consumed by the web app
+
+build:
+  max_citations_per_sense: 12        # citations kept per sense (earliest first)
+  snippet_chars: 320                 # max length of corpus passage snippets
+  lsj_text_chars: 700                # max length of the LSJ excerpt per sense
+  include_out_of_window: true        # keep later/undated citations (flagged) for the cards
+  extract_corpus_passages: true      # pull passage text from canonical-greekLit
+
+links:
+  scaife: "https://scaife.perseus.org/reader/{urn}/"
+  perseus_text: "https://www.perseus.tufts.edu/hopper/text?doc={perseus_doc}"
+  perseus_lsj: "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry={lsj_key}"
+  logeion: "https://logeion.uchicago.edu/{lemma}"

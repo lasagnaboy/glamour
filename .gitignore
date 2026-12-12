@@ -1,0 +1,9 @@
+node_modules/
+dist/
+pipeline/.cache/
+.cache/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+.DS_Store

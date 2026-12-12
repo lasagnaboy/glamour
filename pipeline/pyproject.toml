@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "glamour-pipeline"
+version = "0.1.0"
+description = "Ingest pipeline for glamour: Ancient Greek word histories from Perseus LSJ and canonical-greekLit"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+    "lxml>=5",
+    "PyYAML>=6",
+    "beta-code>=1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+glamour-pipeline = "glamour_pipeline.cli:main"
+
+[tool.setuptools]
+packages = ["glamour_pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
