@@ -1,0 +1,131 @@
+{
+ "schema": 1,
+ "updatedAt": "2026-12-12T20:49:19+00:00",
+ "source": {
+  "name": "Attic Inscriptions Online",
+  "url": "https://www.atticinscriptions.com",
+  "license": "CC BY-SA 3.0"
+ },
+ "note": "Keys are LSJ's IG volume and inscription number. null: not in AIO. 'via': the AIO record linked, when it differs (IG I² -> IG I³, or an id such as 78a). 'alternatives': other AIO ids for that number.",
+ "records": {
+  "IGI2/10": {
+   "aioKey": "AIO_296",
+   "url": "https://www.atticinscriptions.com/inscription/AIO/296",
+   "title": "Athenian regulations for Erythrai",
+   "date": null,
+   "year": null,
+   "via": "IGI3/14"
+  },
+  "IGI2/108": {
+   "aioKey": "AIO_1176",
+   "url": "https://www.atticinscriptions.com/inscription/AIO/1176",
+   "title": "Decrees honouring Neapolis in Thrace, 410/9 and ca. 407 BC",
+   "date": "410/9 and ca. 407 BC",
+   "year": -410,
+   "via": "IGI3/101"
+  },
+  "IGI2/115": {
+   "aioKey": "AIO_306",
+   "url": "https://www.atticinscriptions.com/inscription/OR/183a",
+   "title": "Decree to republish Draco’s law on homicide",
+   "date": null,
+   "year": null,
+   "via": "IGI3/104"
+  },
+  "IGI2/22": null,
+  "IGI2/232": null,
+  "IGI2/372": {
+   "aioKey": "AIO_1039",
+   "url": "https://www.atticinscriptions.com/inscription/IGI3/474",
+   "title": "Erechtheion building accounts, 409/8 BC",
+   "date": "409/8 BC",
+   "year": -409,
+   "via": "IGI3/474"
+  },
+  "IGI2/374": {
+   "aioKey": "AIO_1041",
+   "url": "https://www.atticinscriptions.com/inscription/IGI3/476",
+   "title": "Erechtheion building accounts, 408/7 BC",
+   "date": "408/7 BC",
+   "year": -408,
+   "via": "IGI3/476"
+  },
+  "IGI2/39": {
+   "aioKey": "AIO_1029",
+   "url": "https://www.atticinscriptions.com/inscription/IGI3/40",
+   "title": "Athenian relations with Chalkis",
+   "date": null,
+   "year": null,
+   "via": "IGI3/40"
+  },
+  "IGI2/394": null,
+  "IGI2/42": {
+   "aioKey": "AIO_1971",
+   "url": "https://www.atticinscriptions.com/inscription/AIUK42/3",
+   "title": "Decree about Hestiaia",
+   "date": null,
+   "year": null,
+   "via": "IGI3/41"
+  },
+  "IGI2/52": {
+   "aioKey": "AIO_301",
+   "url": "https://www.atticinscriptions.com/inscription/IGI3/54",
+   "title": "Reaffirmed alliance with Leontinoi",
+   "date": null,
+   "year": null,
+   "via": "IGI3/54"
+  },
+  "IGI2/522": null,
+  "IGI2/53": null,
+  "IGI2/678": null,
+  "IGI2/76": {
+   "aioKey": "AIO_1170",
+   "url": "https://www.atticinscriptions.com/inscription/IEleus/28a",
+   "title": "On the first-fruits at Eleusis",
+   "date": null,
+   "year": null,
+   "via": "IGI3/78a"
+  },
+  "IGI2/826": null,
+  "IGI2/91": {
+   "aioKey": "AIO_299",
+   "url": "https://www.atticinscriptions.com/inscription/OR/144",
+   "title": "Decrees relating to the treasury of the Other Gods (\"Kallias' decrees\")",
+   "date": null,
+   "year": null,
+   "via": "IGI3/52"
+  },
+  "IGI2/945": {
+   "aioKey": "AIO_2246",
+   "url": "https://www.atticinscriptions.com/inscription/AIUK46/79",
+   "title": "Epigram commemorating the Athenians who fell at the battle of Poteidaia",
+   "date": null,
+   "year": null,
+   "via": "IGI3/1179"
+  },
+  "IGII2/1028": null,
+  "IGII2/107": {
+   "aioKey": "AIO_808",
+   "url": "https://www.atticinscriptions.com/inscription/IGII2/107",
+   "title": "Decrees for Mytilene, 369-367 BC",
+   "date": "369-367 BC",
+   "year": -369
+  },
+  "IGII2/1099": {
+   "aioKey": "AIO_2881",
+   "url": "https://www.atticinscriptions.com/inscription/SEG/55250",
+   "title": "Letters from Plotina and Hadrian on the Epicurean Succession (121 AD)",
+   "date": "121 AD",
+   "year": 121
+  },
+  "IGII2/1366": null,
+  "IGII2/223": {
+   "aioKey": "AIO_19",
+   "url": "https://www.atticinscriptions.com/inscription/IGII31/306",
+   "title": "Honours for the Council, councillors and Council officials",
+   "date": null,
+   "year": null
+  },
+  "IGII2/30": null
+ }
+}

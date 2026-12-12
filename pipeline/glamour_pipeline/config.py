@@ -27,6 +27,7 @@ class Config:
     authors: Path
     inscriptions: Path
     aio_cache: Path
+    ig_concordance_cache: Path
     output_dir: Path
     max_citations_per_sense: int
     snippet_chars: int
@@ -57,6 +58,7 @@ class Config:
             authors=p(raw["authors"]),
             inscriptions=p(raw.get("inscriptions", "inscriptions.yaml")),
             aio_cache=p(raw.get("aio_cache", "../data/aio.json")),
+            ig_concordance_cache=p(raw.get("ig_concordance_cache", "../data/ig_concordance.json")),
             output_dir=p(raw["output_dir"]),
             max_citations_per_sense=int(build.get("max_citations_per_sense", 12)),
             snippet_chars=int(build.get("snippet_chars", 320)),

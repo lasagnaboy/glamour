@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "updatedAt": "2026-12-12T20:49:19+00:00",
+ "source": {
+  "name": "Inscriptiones Graecae, IG-Konkordanz (BBAW)",
+  "url": "https://telota.bbaw.de/ig/konkordanz",
+  "license": "CC BY 4.0"
+ },
+ "note": "IG I² number -> IG I³ numbers. [] means the concordance gives no IG I³ equivalent.",
+ "volumes": {
+  "IG I²": {
+   "10": [
+    "14"
+   ],
+   "22": [
+    "21"
+   ],
+   "39": [
+    "40"
+   ],
+   "42": [
+    "41"
+   ],
+   "52": [
+    "54"
+   ],
+   "53": [
+    "67"
+   ],
+   "76": [],
+   "91": [],
+   "108": [
+    "101"
+   ],
+   "115": [
+    "104"
+   ],
+   "232": [
+    "292"
+   ],
+   "372": [
+    "474"
+   ],
+   "374": [
+    "476"
+   ],
+   "394": [],
+   "522": [],
+   "678": [
+    "766"
+   ],
+   "826": [
+    "1018"
+   ],
+   "945": [
+    "1179"
+   ]
+  }
+ }
+}

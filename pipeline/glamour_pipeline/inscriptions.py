@@ -71,7 +71,9 @@ class InscriptionInfo:
 
 
 class InscriptionRegistry:
-    def __init__(self, volumes: dict[str, dict], places: dict[str, str | None], abbreviations: dict[str, str] | None = None):
+    def __init__(self, volumes: dict[str, dict], places: dict[str, str | None], abbreviations: dict[str, str] | None = None,
+                 ig_i2_to_i3: dict | None = None):
+        self.ig_i2_to_i3 = ig_i2_to_i3 or {}
         self.volumes = volumes
         self.places = places
         self.abbreviations = abbreviations or {}
@@ -81,7 +83,8 @@ class InscriptionRegistry:
         if not path.exists():
             return cls({}, {})
         data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        return cls(data.get("ig_volumes", {}), data.get("places", {}), data.get("place_abbreviations", {}))
+        return cls(data.get("ig_volumes", {}), data.get("places", {}), data.get("place_abbreviations", {}),
+                   data.get("ig_i2_to_i3", {}))
 
     def describe(self, corpus: str, scope: str, place: str | None, date_text: str | None) -> InscriptionInfo:
         scope = scope.replace(" ", "")

@@ -21,6 +21,7 @@ wordlist: wordlist.txt               # one lemma per line; "*" ingests every LSJ
 authors: authors.yaml                # author dates, dialects and LSJ abbreviations
 inscriptions: inscriptions.yaml      # IG volumes and find-places -> region and dialect
 aio_cache: ../data/aio.json          # Attic Inscriptions Online lookups (glamour-pipeline inscriptions)
+ig_concordance_cache: ../data/ig_concordance.json  # IG I² -> IG I³ numbers from the BBAW IG concordance
 output_dir: ../../web/public/data    # static JSON consumed by the web app
 
 build:

@@ -163,3 +163,10 @@ place_abbreviations:
   Boeot.: Boeotia
   Thess.: Thessaly
   Att.: Attica
+
+# IG I² -> IG I³ numbers where the BBAW IG concordance (telota.bbaw.de/ig/konkordanz)
+# gives none. Used only to find the inscription in Attic Inscriptions Online;
+# these entries take precedence over the concordance.
+ig_i2_to_i3:
+  "76": [78]    # Eleusinian first-fruits decree
+  "91": [52]    # Kallias decrees (IG I² 91-92)

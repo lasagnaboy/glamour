@@ -53,6 +53,7 @@ cd pipeline
 pip install -e '.[dev]'
 glamour-pipeline all             # fetch sources + build JSON into web/public/data
 glamour-pipeline build           # rebuild only, using the cached sources
+glamour-pipeline inscriptions    # look up new Attic inscription citations in AIO (writes pipeline/data/aio.json)
 glamour-pipeline build --end-year -300 --wordlist my-words.txt
 pytest
 ```
@@ -104,9 +105,14 @@ corner is `major.minor` from `package.json`.
 - **Inscriptions are dated only where LSJ dates them.** LSJ's split references (`IG 12` `(5)` `.653`) are joined
   and its old volume numbers converted (`IG 22` is IG II², `IG 12.374` is IG I² 374). Its find-place and date
   notes, e.g. "(Syros, i B.C.)", place inscriptions by dialect and century using
-  [`pipeline/config/inscriptions.yaml`](pipeline/config/inscriptions.yaml). Undated Attic inscriptions are meant
-  to be dated from [Attic Inscriptions Online](https://www.atticinscriptions.com) (CC BY-SA 3.0) through
-  `pipeline/data/aio.json`. That lookup is not written yet. Papyri are kept but not plotted.
+  [`pipeline/config/inscriptions.yaml`](pipeline/config/inscriptions.yaml). Attic inscriptions are looked up in
+  [Attic Inscriptions Online](https://www.atticinscriptions.com) (CC BY-SA 3.0) by `glamour-pipeline inscriptions`,
+  which writes `pipeline/data/aio.json`; the build then links each one to AIO and, where LSJ gives no date, takes
+  the year from AIO. AIO's API has no date field, so only records whose title names a year ("Decrees for
+  Mytilene, 369-367 BC") are dated this way. AIO does not accept IG I² numbers, so LSJ's IG I² citations are
+  mapped to IG I³ through the [IG concordance](https://telota.bbaw.de/ig/konkordanz) of the Berlin-Brandenburg
+  Academy (CC BY 4.0), cached in `pipeline/data/ig_concordance.json`, with gaps filled by hand under
+  `ig_i2_to_i3` in `inscriptions.yaml`. Papyri are kept but not plotted.
 - **Bekker and Stephanus edge cases.** Aristotle's Bekker references (`EN 1106a15`) don't map onto the Perseus
   book/chapter scheme, so those citations get a work-level Scaife link without passage text. About 75% of
   citations resolve to passage text.
