@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import quote
 
+from .aio import lookup_key
 from .authors import AuthorRegistry
 from .config import Config
 from .corpus import Corpus, snippet
@@ -151,14 +152,14 @@ class Builder:
         }
 
     def _aio_record(self, ins: InscriptionInfo) -> dict | None:
-        if not (ins.aio_code and ins.number):
-            return None
-        return self._aio.get(f"{ins.aio_code}/{ins.number}")
+        key = lookup_key(ins)
+        return self._aio.get(key) if key else None
 
     def _inscription_links(self, ins: InscriptionInfo | None, aio: dict | None) -> list[dict]:
         if not ins or not aio or "aio" not in self.cfg.links:
             return []
-        url = aio.get("url") or self.cfg.links["aio"].format(code=ins.aio_code, number=ins.number)
+        code, _, number = (aio.get("via") or lookup_key(ins) or "/").partition("/")
+        url = aio.get("url") or self.cfg.links["aio"].format(code=code, number=number)
         return [{"kind": "aio", "label": "Attic Inscriptions Online", "url": url, "embeddable": False}]
 
     @staticmethod
