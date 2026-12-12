@@ -25,7 +25,7 @@ export function createPanel(): { open(c: Citation): void } {
       title.textContent = c.label;
       const scaife = c.links.find((l) => l.kind === 'scaife');
       append(body, [
-        h('p', { class: 'panel-meta' }, `${circa(c.year)}. LSJ cites this as ${c.lsjRef}.`),
+        h('p', { class: 'panel-meta' }, `${c.inscription?.dateLabel ?? circa(c.year)}. LSJ cites this as ${c.lsjRef}.`),
         c.passage ? h('p', { class: 'cit-passage', lang: 'grc' }, highlighted(c.passage.text, c.passage.highlights)) : null,
         h('p', { class: 'panel-links' },
           ...c.links.map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener' }, `Open in ${l.label}`))),

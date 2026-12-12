@@ -25,6 +25,8 @@ class Config:
     cache_dir: Path
     wordlist: Path
     authors: Path
+    inscriptions: Path
+    aio_cache: Path
     output_dir: Path
     max_citations_per_sense: int
     snippet_chars: int
@@ -53,6 +55,8 @@ class Config:
             cache_dir=p(raw.get("cache_dir", "../.cache")),
             wordlist=p(raw["wordlist"]),
             authors=p(raw["authors"]),
+            inscriptions=p(raw.get("inscriptions", "inscriptions.yaml")),
+            aio_cache=p(raw.get("aio_cache", "../data/aio.json")),
             output_dir=p(raw["output_dir"]),
             max_citations_per_sense=int(build.get("max_citations_per_sense", 12)),
             snippet_chars=int(build.get("snippet_chars", 320)),

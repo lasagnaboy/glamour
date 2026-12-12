@@ -101,8 +101,12 @@ corner is `major.minor` from `package.json`.
   not been tuned for 100k entries yet.
 - **Dates are per author, not per work.** Homer's *Odyssey* has an override (c. 725 BC). Other works by the same
   author share one date.
-- **Inscriptions and papyri are undated.** LSJ's `IG`, `SIG` and `POxy.` citations are kept but not placed on the
-  timeline. Dating them needs an epigraphic source such as PHI or the inscriptions' own metadata.
+- **Inscriptions are dated only where LSJ dates them.** LSJ's split references (`IG 12` `(5)` `.653`) are joined
+  and its old volume numbers converted (`IG 22` is IG II², `IG 12.374` is IG I² 374). Its find-place and date
+  notes, e.g. "(Syros, i B.C.)", place inscriptions by dialect and century using
+  [`pipeline/config/inscriptions.yaml`](pipeline/config/inscriptions.yaml). Undated Attic inscriptions are meant
+  to be dated from [Attic Inscriptions Online](https://www.atticinscriptions.com) (CC BY-SA 3.0) through
+  `pipeline/data/aio.json`. That lookup is not written yet. Papyri are kept but not plotted.
 - **Bekker and Stephanus edge cases.** Aristotle's Bekker references (`EN 1106a15`) don't map onto the Perseus
   book/chapter scheme, so those citations get a work-level Scaife link without passage text. About 75% of
   citations resolve to passage text.

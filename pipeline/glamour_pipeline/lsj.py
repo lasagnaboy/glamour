@@ -21,6 +21,7 @@ from lxml import etree
 
 from .authors import Author, AuthorRegistry
 from .greek import beta_to_greek
+from .inscriptions import InscriptionInfo, InscriptionRegistry
 
 log = logging.getLogger(__name__)
 
@@ -47,6 +48,7 @@ class RawCitation:
     passage: list[str] = field(default_factory=list)
     quote: str | None = None        # Greek quoted by LSJ (Unicode)
     quote_gloss: str | None = None  # LSJ's translation of the quote, if any
+    inscription: InscriptionInfo | None = None
 
     @property
     def work_urn(self) -> str | None:
@@ -116,8 +118,11 @@ def _gloss(tr: etree._Element) -> str:
 class _CitationContext:
     """Carries the most recent author / work / passage forward through an entry."""
 
-    def __init__(self, registry: AuthorRegistry):
+    def __init__(self, registry: AuthorRegistry, inscriptions: InscriptionRegistry | None = None):
         self.registry = registry
+        self.inscriptions = inscriptions or InscriptionRegistry({}, {})
+        self.consumed: set[etree._Element] = set()
+        self.doc_volume: str | None = None
         self.author: Author | None = None
         self.author_abbr: str | None = None
         self.title: str | None = None
@@ -189,11 +194,73 @@ class _CitationContext:
             self.author = author
         self.textgroup, self.work = textgroup, work
 
+        inscription = None
+        doc_title = title if (title and _DOCUMENTARY_RE.match(title)) else None
+        if doc_title and not explicit and not textgroup:
+            full_scope, place, date_text = self._absorb(bibl, scope or "")
+            first = full_scope.split(".")[0]
+            if not documentary and doc_title == "IG" and self.doc_volume and full_scope and "(" not in first:
+                # Continuation such as "IG 22.1132.6, 1028.28": reuse the volume.
+                full_scope = f"{self.doc_volume}.{full_scope}"
+            inscription = self.inscriptions.describe(doc_title, full_scope, place, date_text)
+            if documentary:
+                self.doc_volume = inscription.volume
+            scope = full_scope
+            author = None
+            self.author = None
+        elif explicit or textgroup:
+            self.doc_volume = None
+
         ref = " ".join(x for x in (author_txt, title, scope) if x)
         return RawCitation(
             lsj_ref=ref, author_abbr=author_txt, author=author, title=title, scope=scope,
-            textgroup=textgroup, work=work, version=version, passage=passage,
+            textgroup=textgroup, work=work, version=version, passage=passage, inscription=inscription,
         )
+
+    def _absorb(self, bibl: etree._Element, scope: str) -> tuple[str, str | None, str | None]:
+        """Join LSJ's split references ("IG 12", "(5)", ".653.56") and read a trailing "(Place, date)"."""
+        last = bibl
+        while True:
+            between = (last.tail or "").strip()
+            nxt = last.getnext()
+            if (nxt is None or nxt.tag != "bibl" or nxt.find("author") is not None or nxt.find("title") is not None
+                    or nxt.get("n") or not re.fullmatch(r"[().]*", between) or len(between) > 3):
+                break
+            part = "".join(nxt.findtext("biblScope") or "").strip()
+            if not part:
+                break
+            scope += between + part
+            self.consumed.add(nxt)
+            last = nxt
+        scope = re.sub(r"\)\.?(?=\d)", ").", scope)
+
+        # Collect the parenthetical right after the reference: "(Syros, i B.C.)".
+        parts: list[str] = []
+        place = date = None
+        tail = last.tail or ""
+        rest = re.sub(r"^[).]*", "", tail.lstrip())
+        if rest.startswith("("):
+            text = rest[1:]
+            node = last.getnext()
+            while ")" not in text and node is not None and node.tag in ("date", "placeName", "abbr", "foreign", "lbl"):
+                inner = "".join(node.itertext())
+                if node.tag == "date":
+                    date = inner
+                elif node.tag == "placeName":
+                    place = inner
+                else:
+                    parts.append(inner)
+                text += "\x00" + (node.tail or "")
+                node = node.getnext()
+            inside = text.split(")", 1)[0]
+            parts.extend(p for p in re.split(r"[,\x00]", inside) if p.strip())
+            for p in parts:
+                p = p.strip()
+                if date is None and re.search(r"\b(B\.\s?C|A\.\s?D)\.", p):
+                    date = p
+                elif place is None and re.fullmatch(r"[A-Z][\w.]+(?: [A-Z][\w.]+)?", p):
+                    place = p
+        return scope, place, date
 
 
 def _quote_for(bibl: etree._Element) -> tuple[str | None, str | None]:
@@ -225,13 +292,13 @@ def _sense_path(stack: list[tuple[int, str]], level: int, label: str) -> list[st
     return [lab for _, lab in stack]
 
 
-def parse_entry(el: etree._Element, registry: AuthorRegistry) -> tuple[Entry, dict[str, int]]:
+def parse_entry(el: etree._Element, registry: AuthorRegistry, inscriptions: InscriptionRegistry | None = None) -> tuple[Entry, dict[str, int]]:
     key = el.get("key") or ""
     m = re.match(r"^(.*?)(\d+)?$", key)
     base_key, hom = m.group(1), m.group(2)
     lemma = beta_to_greek(base_key)
 
-    ctx = _CitationContext(registry)
+    ctx = _CitationContext(registry, inscriptions)
     senses: list[Sense] = []
     head_cits: list[RawCitation] = []
     stack: list[tuple[int, str]] = []
@@ -260,6 +327,8 @@ def parse_entry(el: etree._Element, registry: AuthorRegistry) -> tuple[Entry, di
             )
             senses.append(sense)
             sense_by_el[node] = sense
+            continue
+        if node in ctx.consumed:
             continue
         cit = ctx.read(node)
         cit.quote, cit.quote_gloss = _quote_for(node)
@@ -341,7 +410,8 @@ def _xref_target(el: etree._Element) -> tuple[str, int | None] | None:
     return beta_to_greek(m.group(1)), (int(m.group(2)) if m.group(2) else None)
 
 
-def load_entries(lsj_dir: Path, registry: AuthorRegistry, wanted: Iterable[tuple[str, int | None]] | None) -> LoadResult:
+def load_entries(lsj_dir: Path, registry: AuthorRegistry, wanted: Iterable[tuple[str, int | None]] | None,
+                 inscriptions: InscriptionRegistry | None = None) -> LoadResult:
     """Parse the LSJ entries named in ``wanted`` (lemma, homograph); ``None`` parses all.
 
     Stub entries that only point elsewhere ("νοῦς … v. νόος") are followed, and
@@ -358,7 +428,7 @@ def load_entries(lsj_dir: Path, registry: AuthorRegistry, wanted: Iterable[tuple
         return lh in targets or (hom == 1 and (lemma, None) in targets)
 
     def parse(el: etree._Element) -> None:
-        entry, unk = parse_entry(el, registry)
+        entry, unk = parse_entry(el, registry, inscriptions)
         for k, v in unk.items():
             unknown[k] = unknown.get(k, 0) + v
         entries.append(entry)

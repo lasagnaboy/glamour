@@ -22,9 +22,19 @@ export interface Citation {
   lsjRef: string;
   author: { id: string; name: string; abbr: string; genre: string } | null;
   work: { urn: string | null; title: string | null } | null;
+  inscription: {
+    corpus: string;
+    ref: string;
+    label: string;
+    region: string | null;
+    place: string | null;
+    dateLabel: string | null;
+    aioTitle: string | null;
+  } | null;
   year: number | null;
   dialect: Dialect | null;
   inWindow: boolean;
+  plotted: boolean;
   quote: string | null;
   quoteGloss: string | null;
   passage: Passage | null;

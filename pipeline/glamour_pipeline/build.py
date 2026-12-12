@@ -17,11 +17,13 @@ from .config import Config
 from .corpus import Corpus, snippet
 from .fetch import source_commit
 from .greek import beta_to_greek, monotonic, search_key, slugify, transliterate
+from .inscriptions import InscriptionInfo, InscriptionRegistry
 from .lsj import Entry, RawCitation, Sense, load_entries
 
 log = logging.getLogger(__name__)
 
 SCHEMA_VERSION = 1
+PLOTTED_DIALECTS = {"epic", "ionic", "aeolic", "doric", "attic"}
 LICENSES = {
     "lsj": "CC BY-SA 3.0 (Perseus Digital Library)",
     "corpus": "CC BY-SA 4.0 (Perseus Digital Library)",
@@ -49,6 +51,8 @@ class BuildReport:
     senses: int = 0
     citations: int = 0
     dated_in_window: int = 0
+    inscriptions: int = 0
+    inscriptions_plotted: int = 0
     passages_resolved: int = 0
     passages_attempted: int = 0
     unknown_authors: Counter = field(default_factory=Counter)
@@ -61,6 +65,9 @@ class Builder:
         self._slugs: dict[int, str] = {}
         self._aliases: dict = {}
         self.registry = AuthorRegistry.load(cfg.authors)
+        self.inscriptions = InscriptionRegistry.load(cfg.inscriptions)
+        self._aio: dict[str, dict | None] = (
+            json.loads(cfg.aio_cache.read_text(encoding="utf-8")).get("records", {}) if cfg.aio_cache.exists() else {})
         self.corpus = Corpus(cfg.corpus_dir) if cfg.extract_corpus_passages and cfg.corpus_dir.exists() else None
         self.report = BuildReport()
 
@@ -93,7 +100,13 @@ class Builder:
 
     def _citation(self, cit: RawCitation, lemma: str) -> dict:
         a = cit.author
-        year = a.year if a else None
+        ins = cit.inscription
+        aio = self._aio_record(ins) if ins else None
+        if ins and ins.year is None and aio and aio.get("year") is not None:
+            ins.year = aio["year"]
+            ins.date_label = aio.get("date") or ins.date_label
+        year = a.year if a else (ins.year if ins else None)
+        dialect = a.dialect if a else (ins.dialect if ins else None)
         in_window = self.cfg.in_window(year)
         passage = None
         resolved_urn = None
@@ -111,7 +124,10 @@ class Builder:
                 resolved_urn = p.urn
         work_title = self.corpus.work_title(cit.textgroup, cit.work) if (self.corpus and cit.textgroup and cit.work) else None
         display_passage = passage["ref"] if passage else ".".join(cit.passage) if cit.passage else (cit.scope or "")
-        if a:
+        if ins:
+            label = ins.label + (f" ({ins.place})" if ins.place else (f" ({ins.region})" if ins.region else ""))
+            display_passage = ""
+        elif a:
             label = a.name + (f", {work_title}" if work_title else (f" {cit.title}" if cit.title else ""))
         else:
             label = " ".join(x for x in (cit.author_abbr, cit.title) if x) or "Unattributed"
@@ -120,16 +136,30 @@ class Builder:
         return {
             "label": label.strip(),
             "lsjRef": cit.lsj_ref,
-            "author": {"id": a.id, "name": a.name, "abbr": cit.author_abbr or a.primary_abbr, "genre": a.genre} if a else None,
+            "author": ({"id": a.id, "name": a.name, "abbr": cit.author_abbr or a.primary_abbr, "genre": a.genre} if a
+                       else _inscription_author(ins) if ins else None),
             "work": {"urn": cit.work_urn, "title": work_title or cit.title} if (cit.work_urn or cit.title) else None,
+            "inscription": ({**ins.to_json(), "aioTitle": aio.get("title") if aio else None} if ins else None),
             "year": year,
-            "dialect": a.dialect if a else None,
+            "dialect": dialect,
             "inWindow": in_window,
+            "plotted": in_window and dialect in PLOTTED_DIALECTS,
             "quote": cit.quote,
             "quoteGloss": cit.quote_gloss,
             "passage": passage,
-            "links": self._links_for(cit, resolved_urn),
+            "links": self._links_for(cit, resolved_urn) + self._inscription_links(ins, aio),
         }
+
+    def _aio_record(self, ins: InscriptionInfo) -> dict | None:
+        if not (ins.aio_code and ins.number):
+            return None
+        return self._aio.get(f"{ins.aio_code}/{ins.number}")
+
+    def _inscription_links(self, ins: InscriptionInfo | None, aio: dict | None) -> list[dict]:
+        if not ins or not aio or "aio" not in self.cfg.links:
+            return []
+        url = aio.get("url") or self.cfg.links["aio"].format(code=ins.aio_code, number=ins.number)
+        return [{"kind": "aio", "label": "Attic Inscriptions Online", "url": url, "embeddable": False}]
 
     @staticmethod
     def _select(cits: list[dict], limit: int) -> list[dict]:
@@ -151,9 +181,13 @@ class Builder:
         for c in cits:
             if c["author"] is None and c["lsjRef"]:
                 self.report.unknown_authors[c["lsjRef"].split(" ")[0]] += 1
+            if c["inscription"]:
+                self.report.inscriptions += 1
+                self.report.inscriptions_plotted += c["plotted"]
         in_window = [c for c in cits if c["inWindow"]]
+        plotted = [c for c in in_window if c["plotted"]]
         self.report.dated_in_window += len(in_window)
-        first = min(in_window, key=lambda c: c["year"]) if in_window else None
+        first = min(plotted, key=lambda c: c["year"]) if plotted else None
         text = sense.text
         if len(text) > self.cfg.lsj_text_chars:
             cut = text.rfind(" ", 0, self.cfg.lsj_text_chars)
@@ -166,8 +200,9 @@ class Builder:
             "definition": definition,
             "glosses": sense.glosses,
             "lsjText": text,
-            "firstAttested": {"year": first["year"], "authorId": first["author"]["id"], "dialect": first["dialect"]} if first else None,
-            "attestations": sorted({(c["year"], c["dialect"], c["author"]["id"]) for c in in_window}),
+            "firstAttested": {"year": first["year"], "authorId": first["author"]["id"], "dialect": first["dialect"],
+                              "author": first["author"]} if first else None,
+            "attestations": sorted({(c["year"], c["dialect"], c["author"]["id"]) for c in plotted}),
             "citationCount": len(cits),
             "citations": self._select(cits if self.cfg.include_out_of_window else in_window, self.cfg.max_citations_per_sense),
         }
@@ -188,13 +223,15 @@ class Builder:
             key = (fa["year"], fa["authorId"])
             ev = events.get(key)
             if ev is None:
-                author = next(a for a in self.registry.authors if a.id == fa["authorId"])
+                author = fa.pop("author")
                 ev = events[key] = {
                     "id": f"{fa['authorId']}{fa['year']}".replace("-", "m"),
                     "year": fa["year"], "dialect": fa["dialect"],
-                    "author": {"id": author.id, "name": author.name, "genre": author.genre},
+                    "author": {"id": author["id"], "name": author["name"], "genre": author["genre"]},
                     "senseIds": [],
                 }
+            else:
+                fa.pop("author", None)
             ev["senseIds"].append(s["id"])
         timeline = sorted(events.values(), key=lambda e: (e["year"], e["author"]["name"]))
 
@@ -236,7 +273,7 @@ class Builder:
         cfg = self.cfg
         wanted = read_wordlist(cfg.wordlist)
         log.info("parsing LSJ (%s)", "all entries" if wanted is None else f"{len(wanted)} words")
-        loaded = load_entries(cfg.lsj_dir, self.registry, wanted)
+        loaded = load_entries(cfg.lsj_dir, self.registry, wanted, self.inscriptions)
         entries = loaded.entries
         self.report.unknown_authors.update(loaded.unknown_authors)
         if wanted is not None:
@@ -287,10 +324,18 @@ class Builder:
             "stats": {
                 "words": self.report.words, "senses": self.report.senses, "citations": self.report.citations,
                 "citationsInWindow": self.report.dated_in_window,
+                "inscriptions": self.report.inscriptions, "inscriptionsPlotted": self.report.inscriptions_plotted,
                 "passagesResolved": self.report.passages_resolved, "passagesAttempted": self.report.passages_attempted,
             },
         })
         return self.report
+
+
+def _inscription_author(ins: InscriptionInfo) -> dict:
+    """Inscriptions stand in for an author on the timeline, grouped by find-place or region."""
+    where = ins.place or ins.region or ins.corpus
+    return {"id": "inscr-" + re.sub(r"[^a-z0-9]+", "-", where.lower()).strip("-"),
+            "name": f"Inscription, {where}", "abbr": ins.corpus, "genre": "inscription"}
 
 
 def _first_clause(text: str) -> str:

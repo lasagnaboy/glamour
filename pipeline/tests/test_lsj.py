@@ -54,3 +54,22 @@ def test_sole_A_division_is_flattened():
     <sense n="b" id="d" level="4"><tr>shade</tr></sense></entryFree>"""
     entry, _ = parse_entry(etree.fromstring(xml), REGISTRY)
     assert [s.path for s in entry.senses] == [["I"], ["I", "2"], ["II"], ["II", "b"]]
+
+
+INSCR = """<entryFree id="n3" key="dioi/khsis" type="main"><orth lang="greek">dioi/khsis</orth>
+<sense n="A" id="i1" level="1"><tr>management</tr>
+<bibl><title>IG</title><biblScope>12</biblScope></bibl> (<bibl><biblScope>5</biblScope></bibl>).<bibl><biblScope>653.56</biblScope></bibl> (Syros, <date>i B.C.</date>);
+<bibl><title>IG</title><biblScope>22.1132.6</biblScope></bibl>, <bibl><biblScope>1028.28</biblScope></bibl> (<date>ii B.C.</date>);
+<bibl><title>IG</title><biblScope>12.374.191</biblScope></bibl> (<placeName>Athens</placeName>, <date>v B.C.</date>)
+</sense></entryFree>"""
+
+
+def test_inscriptions_are_joined_dated_and_placed():
+    from glamour_pipeline.inscriptions import InscriptionRegistry
+    reg = InscriptionRegistry.load(Path(__file__).resolve().parents[1] / "config" / "inscriptions.yaml")
+    entry, _ = parse_entry(etree.fromstring(INSCR), REGISTRY, reg)
+    ins = [c.inscription for c in entry.senses[0].citations]
+    assert [i.label for i in ins] == ["IG XII 5 653", "IG II² 1132", "IG II² 1028", "IG I² 374"]
+    assert ins[0].place == "Syros" and ins[0].year == -50 and ins[0].dialect == "ionic"
+    assert ins[1].year is None and ins[2].year == -150 and ins[2].dialect == "attic"
+    assert ins[3].year == -450 and ins[3].aio_code == "IGI2"

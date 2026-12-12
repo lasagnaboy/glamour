@@ -1,0 +1,165 @@
+# How inscription citations in LSJ are placed on the timeline.
+#
+# LSJ cites inscriptions by corpus and volume (IG 12(5).653) and often adds the
+# find-place and a date: "IG 12(5).653.56 (Syros, i B.C.)". A place listed below
+# sets the dialect; otherwise the IG volume's region does. Dates come from LSJ,
+# or for Attic inscriptions from Attic Inscriptions Online when LSJ gives none
+# (see aio.json, written by `glamour-pipeline inscriptions`).
+#
+# The Perseus LSJ drops superscripts, so "IG 12.374" is IG I² 374, "IG 22" is
+# IG II² and "IG 42(1)" is IG IV² 1. Volumes with a part in parentheses are
+# read as written: "IG 12(5)" is IG XII 5.
+
+# LSJ volume token -> label, region, dialect. Dialect may be null (no lane yet,
+# e.g. Arcadian), in which case the citation is shown but not plotted.
+ig_volumes:
+  "1":     {label: "IG I",        region: Attica,              dialect: attic, aio: null}
+  "12":    {label: "IG I²",       region: Attica,              dialect: attic, aio: IGI2}
+  "13":    {label: "IG I³",       region: Attica,              dialect: attic, aio: IGI3}
+  "2":     {label: "IG II",       region: Attica,              dialect: attic, aio: null}
+  "22":    {label: "IG II²",      region: Attica,              dialect: attic, aio: IGII2}
+  "3":     {label: "IG III",      region: Attica,              dialect: attic, aio: null}
+  "4":     {label: "IG IV",       region: Argolid,             dialect: doric}
+  "42(1)": {label: "IG IV² 1",    region: Epidaurus,           dialect: doric}
+  "5(1)":  {label: "IG V 1",      region: Laconia and Messenia, dialect: doric}
+  "5(2)":  {label: "IG V 2",      region: Arcadia,             dialect: null}
+  "7":     {label: "IG VII",      region: Megarid and Boeotia, dialect: aeolic}
+  "9(1)":  {label: "IG IX 1",     region: Phocis, Locris, Aetolia, dialect: doric}
+  "9(2)":  {label: "IG IX 2",     region: Thessaly,            dialect: aeolic}
+  "11":    {label: "IG XI",       region: Delos,               dialect: ionic}
+  "11(2)": {label: "IG XI 2",     region: Delos,               dialect: ionic}
+  "11(4)": {label: "IG XI 4",     region: Delos,               dialect: ionic}
+  "12(1)": {label: "IG XII 1",    region: Rhodes,              dialect: doric}
+  "12(2)": {label: "IG XII 2",    region: Lesbos,              dialect: aeolic}
+  "12(3)": {label: "IG XII 3",    region: Thera and Melos,     dialect: doric}
+  "12(5)": {label: "IG XII 5",    region: Cyclades,            dialect: ionic}
+  "12(7)": {label: "IG XII 7",    region: Amorgos,             dialect: ionic}
+  "12(8)": {label: "IG XII 8",    region: North Aegean islands, dialect: ionic}
+  "12(9)": {label: "IG XII 9",    region: Euboea,              dialect: ionic}
+  "14":    {label: "IG XIV",      region: Sicily and Italy,    dialect: doric}
+
+# Find-places as LSJ spells them -> dialect (null: no lane).
+places:
+  Athens: attic
+  Piraeus: attic
+  Eleusis: attic
+  Attica: attic
+  Oropus: ionic
+  Eretria: ionic
+  Chalcis: ionic
+  Euboea: ionic
+  Amorgos: ionic
+  Paros: ionic
+  Naxos: ionic
+  Tenos: ionic
+  Syros: ionic
+  Ceos: ionic
+  Delos: ionic
+  Thasos: ionic
+  Chios: ionic
+  Samos: ionic
+  Teos: ionic
+  Ephesus: ionic
+  Miletus: ionic
+  Erythrae: ionic
+  Halicarnassus: ionic
+  Cyzicus: ionic
+  Smyrna: ionic
+  Olbia: ionic
+  Mytilene: aeolic
+  Lesbos: aeolic
+  Methymna: aeolic
+  Eresus: aeolic
+  Cyme: aeolic
+  Larissa: aeolic
+  Thessaly: aeolic
+  Pharsalus: aeolic
+  Thebes: aeolic
+  Tanagra: aeolic
+  Orchomenus: aeolic
+  Thespiae: aeolic
+  Lebadea: aeolic
+  Boeotia: aeolic
+  Sparta: doric
+  Laconia: doric
+  Argos: doric
+  Epidaurus: doric
+  Troezen: doric
+  Corinth: doric
+  Megara: doric
+  Delphi: doric
+  Olympia: doric
+  Elis: doric
+  Crete: doric
+  Gortyn: doric
+  Cnossus: doric
+  Lato: doric
+  Rhodes: doric
+  Lindus: doric
+  Cos: doric
+  Calymna: doric
+  Cnidus: doric
+  Astypalaea: doric
+  Thera: doric
+  Melos: doric
+  Cyrene: doric
+  Corcyra: doric
+  Syracuse: doric
+  Selinus: doric
+  Gela: doric
+  Acragas: doric
+  Tarentum: doric
+  Heraclea: doric
+  Locri: doric
+  Tegea: null
+  Mantinea: null
+  Arcadia: null
+  Cyprus: null
+  Pamphylia: null
+  Egypt: koine
+  Rome: koine
+  Naples: koine
+  Aphrodisias: koine
+  Mylasa: koine
+  Thyatira: koine
+  Pergamum: koine
+  Arcesine: ionic
+  Canopus: koine
+  Amphipolis: ionic
+  Magnesia: ionic
+  Priene: ionic
+  Iasus: ionic
+  Lampsacus: ionic
+  Abdera: ionic
+  Ptolemais: koine
+  Attalia: koine
+  Syria: koine
+
+# LSJ's abbreviated find-places -> the names used above.
+place_abbreviations:
+  Epid.: Epidaurus
+  Halic.: Halicarnassus
+  Mytil.: Mytilene
+  Pergam.: Pergamum
+  Magn.: Magnesia
+  Eph.: Ephesus
+  Delph.: Delphi
+  Orchom.: Orchomenus
+  Lebad.: Lebadea
+  Thesp.: Thespiae
+  Tan.: Tanagra
+  Corc.: Corcyra
+  Calymn.: Calymna
+  Astyp.: Astypalaea
+  Erythr.: Erythrae
+  Cyz.: Cyzicus
+  Heracl.: Heraclea
+  Tarent.: Tarentum
+  Syrac.: Syracuse
+  Chalc.: Chalcis
+  Eretr.: Eretria
+  Arc.: Arcadia
+  Lac.: Laconia
+  Boeot.: Boeotia
+  Thess.: Thessaly
+  Att.: Attica

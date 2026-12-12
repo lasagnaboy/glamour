@@ -19,6 +19,8 @@ sources:
 cache_dir: ../.cache                # where source repos are cloned
 wordlist: wordlist.txt               # one lemma per line; "*" ingests every LSJ entry
 authors: authors.yaml                # author dates, dialects and LSJ abbreviations
+inscriptions: inscriptions.yaml      # IG volumes and find-places -> region and dialect
+aio_cache: ../data/aio.json          # Attic Inscriptions Online lookups (glamour-pipeline inscriptions)
 output_dir: ../../web/public/data    # static JSON consumed by the web app
 
 build:
@@ -34,3 +36,4 @@ links:
   perseus_text: "https://www.perseus.tufts.edu/hopper/text?doc={perseus_doc}"
   perseus_lsj: "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry={lsj_key}"
   logeion: "https://logeion.uchicago.edu/{lemma}"
+  aio: "https://www.atticinscriptions.com/inscription/{code}/{number}"

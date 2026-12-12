@@ -55,8 +55,11 @@ function citation(c: Citation, manifest: Manifest, open: OpenPassage, isFirst: b
   return h('div', { class: `cit${isFirst ? ' is-first' : ''}${c.dialect ? ` d-${c.dialect}` : ''}` },
     h('p', { class: 'cit-label' },
       h('span', { class: 'cit-source' }, c.label),
-      h('span', { class: 'cit-date' }, [circa(c.year), dialect].filter(Boolean).join(', ')),
+      h('span', { class: 'cit-date' }, [c.inscription?.dateLabel ?? circa(c.year), dialect].filter(Boolean).join(', ')),
     ),
+    c.inscription && c.inscription.label !== c.inscription.ref
+      ? h('p', { class: 'cit-gloss' }, `Cited in LSJ as ${c.inscription.ref}${c.inscription.aioTitle ? `: ${c.inscription.aioTitle}` : ''}`)
+      : null,
     c.quote ? h('blockquote', { class: 'cit-quote', lang: 'grc' }, c.quote) : null,
     c.quoteGloss ? h('p', { class: 'cit-gloss' }, c.quoteGloss) : null,
     c.passage && c.passage.text && c.passage.text !== c.quote

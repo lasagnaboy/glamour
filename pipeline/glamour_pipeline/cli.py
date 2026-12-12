@@ -40,7 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in ("build", "all"):
         report = Builder(cfg).run()
         print(f"words: {report.words}  senses: {report.senses}  citations: {report.citations} "
-              f"(in window: {report.dated_in_window})  passages: {report.passages_resolved}/{report.passages_attempted}")
+              f"(in window: {report.dated_in_window})  passages: {report.passages_resolved}/{report.passages_attempted}  "
+              f"inscriptions: {report.inscriptions} ({report.inscriptions_plotted} on the timeline)")
         if report.missing_words:
             print("not found in LSJ:", ", ".join(report.missing_words))
         if report.unknown_authors:
