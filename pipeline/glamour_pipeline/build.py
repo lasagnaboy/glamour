@@ -103,9 +103,13 @@ class Builder:
             links.append({"kind": "scaife", "label": "Scaife Viewer", "url": L["scaife"].format(urn=resolved_urn), "embeddable": True})
         elif "scaife_work" in L:
             links.append({"kind": "scaife", "label": "Scaife Viewer (whole work)", "url": L["scaife_work"].format(urn=edition), "embeddable": True})
-        if cit.passage and "perseus_text" in L:
-            doc = f"Perseus:abo:tlg,{cit.textgroup[3:]},{cit.work[3:]}:{':'.join(cit.passage)}"
-            links.append({"kind": "perseus", "label": "Perseus Hopper", "url": L["perseus_text"].format(perseus_doc=quote(doc, safe=':,')), "embeddable": False})
+        if cit.passage and "perseus_citation" in L:
+            # Perseus's documented citation resolver: it looks the passage up in the
+            # Hopper's own editions (LSJ's URNs name those, usually perseus-grc1) and
+            # redirects to the reading page, or to the Perseus Catalog if unknown.
+            version = f".{cit.version}" if cit.version else ""
+            urn = f"urn:cts:greekLit:{cit.textgroup}.{cit.work}{version}:{'.'.join(cit.passage)}"
+            links.append({"kind": "perseus", "label": "Perseus Hopper", "url": L["perseus_citation"].format(urn=urn), "embeddable": False})
         return links
 
     # -- citations -----------------------------------------------------------

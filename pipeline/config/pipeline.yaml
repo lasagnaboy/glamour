@@ -34,7 +34,7 @@ build:
 links:
   scaife: "https://scaife.perseus.org/reader/{urn}/"          # passage-level URN
   scaife_work: "https://scaife.perseus.org/library/{urn}/"     # edition-level URN (table of contents)
-  perseus_text: "https://www.perseus.tufts.edu/hopper/text?doc={perseus_doc}"
+  perseus_citation: "http://data.perseus.org/citations/{urn}"   # Perseus resolver; redirects to the Hopper page
   perseus_lsj: "https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry={lsj_key}"
   logeion: "https://logeion.uchicago.edu/{lemma}"
   aio: "https://www.atticinscriptions.com/inscription/{code}/{number}"
